@@ -286,3 +286,5 @@ a{color:var(--spot)}
 .login-row input{flex:1;min-height:44px;padding:0 14px;font:16px var(--font-sans);background:transparent;border:1px solid var(--line);color:var(--ink)}
 .login-row input:focus-visible{outline:2px solid var(--spot);outline-offset:1px}
 .link{background:none;border:0;padding:0;color:var(--spot);font:inherit;cursor:pointer;text-decoration:underline}
+.login-col input{min-height:44px;padding:0 14px;font:16px var(--font-sans);background:transparent;border:1px solid var(--line);color:var(--ink)}.login-col input:focus-visible{outline:2px solid var(--spot);outline-offset:1px}
+.pw-form{margin-top:10px;max-width:640px;flex-wrap:wrap}.pw-form[hidden]{display:none}

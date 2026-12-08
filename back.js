@@ -655,13 +655,29 @@ function deny(text, signedIn) {
   $('denied').hidden = false; $('deniedWhy').textContent = text; $('ltBody').hidden = true; $('ltMain').classList.add('locked');
   $('loginOut').hidden = !signedIn; $('loginForm').hidden = !!signedIn;
 }
+/* 登入：有設定密碼就直接用密碼（不寄信、沒有次數問題）；沒有密碼才寄登入信 */
 $('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const email = $('loginEmail').value.trim(); if (!email) return;
-  const b = e.target.querySelector('button'); b.disabled = true; $('loginMsg').textContent = '寄送中……';
-  try { await window.TINGGE_AUTH.sendLink(email); $('loginMsg').textContent = '登入信已寄到 ' + email + '。請打開信，點裡面的「Log In」連結，就會回到這裡並進入光桌。（信可能在垃圾郵件匣）'; }
-  catch (err) { $('loginMsg').textContent = err && err.code === 'rate_limited' ? '寄太多次了，請過幾分鐘再試。' : '寄送失敗，請確認 Email 後再試一次。'; }
-  b.disabled = false;
+  const email = $('loginEmail').value.trim(), pw = $('loginPw').value;
+  if (!pw) { $('loginMsg').textContent = '請輸入登入密碼；還沒設定過密碼的話，按「寄登入信給我」。'; return; }
+  const b = e.target.querySelector('[type=submit]'); b.disabled = true; $('loginMsg').textContent = '登入中……';
+  try { await window.TINGGE_AUTH.signInPassword(email, pw); location.hash = 'lighttable'; location.reload(); }
+  catch (err) { $('loginMsg').textContent = err && err.code === 'wrong_password' ? 'Email 或密碼不對。還沒設定過密碼的話，請先用「寄登入信給我」登入，再到光桌上方按「設定登入密碼」。' : err && err.code === 'rate_limited' ? '嘗試太多次了，請過幾分鐘再試。' : '登入失敗，請再試一次。'; b.disabled = false; }
+});
+$('loginMail').addEventListener('click', async (e) => {
+  const email = $('loginEmail').value.trim(); if (!email) { $('loginMsg').textContent = '請先輸入 Email。'; return; }
+  const b = e.currentTarget; b.disabled = true; $('loginMsg').textContent = '寄送中……';
+  try { await window.TINGGE_AUTH.sendLink(email); $('loginMsg').textContent = '登入信已寄到 ' + email + '。請打開信，點裡面的「Log In」連結，就會回到這裡並進入光桌。（信可能在垃圾郵件匣）登入後記得在光桌上方按「設定登入密碼」，之後就不用再收信。'; }
+  catch (err) { $('loginMsg').textContent = err && err.code === 'rate_limited' ? 'Supabase 免費方案每小時只能寄幾封登入信，現在已達上限，請約 1 小時後再試。設定好登入密碼後就不會再遇到這個限制。' : '寄送失敗，請確認 Email 後再試一次。'; }
+  setTimeout(() => { b.disabled = false; }, 60000);   /* 一分鐘內不能連按，避免把次數用完 */
+});
+$('pwOpen').addEventListener('click', () => { $('pwForm').hidden = !$('pwForm').hidden; if (!$('pwForm').hidden) $('pwNew').focus(); });
+$('pwForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pw = $('pwNew').value; if (pw.length < 8) { $('pwMsg').textContent = '至少要 8 個字。'; return; }
+  $('pwMsg').textContent = '儲存中……';
+  try { await window.TINGGE_AUTH.setPassword(pw); $('pwNew').value = ''; $('pwMsg').textContent = '密碼已設定。之後在任何裝置都能用 Email＋這組密碼登入，不用再收信。'; }
+  catch (err) { $('pwMsg').textContent = err && err.code === 'same' ? '跟原本的密碼一樣，請換一組。' : err && err.code === 'weak' ? '密碼太簡單，請換長一點、混合字母和數字。' : '設定失敗（' + ((err && err.message) || '請重新登入後再試') + '）。'; }
 });
 $('loginOut').addEventListener('click', () => window.TINGGE_AUTH.signOut());
 $('logout').addEventListener('click', () => window.TINGGE_AUTH.signOut());

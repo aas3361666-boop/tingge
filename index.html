@@ -149,7 +149,8 @@
 <header class="band lt-head">
   <div class="row gap-m">
     <a href="#top" class="st-mark" aria-label="回到停格前台"><svg viewBox="28 66 484 372" aria-hidden="true"><path fill="#c9973e" d="M249 206V124.2A98 98 0 0 0 158.3 206Z"/><path fill="#f79e0f" d="M257 242H350.9A98 98 0 0 1 257 320Z"/><circle cx="255" cy="222" r="98" fill="none" stroke="currentColor" stroke-width="18"/><rect x="257" y="242" width="144" height="95" fill="none" stroke="currentColor" stroke-width="18"/><path d="M69.0 207.0V119.0H157.0M383.0 119.0H471.0V207.0M471.0 297.0V385.0H383.0M157.0 385.0H69.0V297.0" transform="rotate(-8.5 270.0 252.0)" fill="none" stroke="currentColor" stroke-width="18.0" stroke-linecap="butt" stroke-linejoin="miter"/></svg></a>
-    <div><h1 class="h2" style="margin:0">光桌</h1><p class="mute small" style="margin:0">停格 TINGGE 的選片台 · <a href="#top">看前台</a> · <button class="link" type="button" id="logout">登出</button></p></div>
+    <div><h1 class="h2" style="margin:0">光桌</h1><p class="mute small" style="margin:0">停格 TINGGE 的選片台 · <a href="#top">看前台</a> · <button class="link" type="button" id="pwOpen">設定登入密碼</button> · <button class="link" type="button" id="logout">登出</button></p>
+      <form id="pwForm" class="row gap-s login-row pw-form" hidden><input id="pwNew" type="password" minlength="8" required autocomplete="new-password" placeholder="新的登入密碼（至少 8 個字）" aria-label="新的登入密碼"><button class="st-btn st-btn-primary" type="submit">儲存密碼</button><span class="small" id="pwMsg" aria-live="polite"></span></form></div>
   </div>
   <div class="stats" aria-live="polite">
     <div class="stat"><b id="sAll">0</b><span>放上光桌</span></div>
@@ -164,7 +165,11 @@
   <section class="login" id="denied" hidden aria-label="光桌登入">
     <h2 class="h3">光桌登入</h2>
     <p class="mute" id="deniedWhy">光桌只有網站擁有者能進入。輸入你的 Email，我們會寄一封登入信給你。</p>
-    <form id="loginForm" class="row gap-s login-row"><input id="loginEmail" type="email" required autocomplete="email" placeholder="你的 Email" aria-label="Email"><button class="st-btn st-btn-primary" type="submit">寄登入信給我</button></form>
+    <form id="loginForm" class="col gap-s login-col">
+      <input id="loginEmail" type="email" required autocomplete="username" placeholder="你的 Email" aria-label="Email">
+      <input id="loginPw" type="password" autocomplete="current-password" placeholder="登入密碼（設定過才有）" aria-label="登入密碼">
+      <div class="row gap-s"><button class="st-btn st-btn-primary" type="submit">用密碼登入</button><button class="st-btn" type="button" id="loginMail">還沒設定密碼？寄登入信給我</button></div>
+    </form>
     <p class="small" id="loginMsg" aria-live="polite"></p>
     <p class="small"><button class="link" type="button" id="loginOut" hidden>登出這個帳號</button> <a href="#top">回到作品集</a></p>
   </section>

@@ -32,6 +32,14 @@
       const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname + '?lt=1', shouldCreateUser: true } });
       if (error) throw { code: error.status === 429 ? 'rate_limited' : 'send_failed', message: error.message };
     },
+    async signInPassword(email, password) {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw { code: error.status === 429 ? 'rate_limited' : /invalid/i.test(error.message) ? 'wrong_password' : 'login_failed', message: error.message };
+    },
+    async setPassword(password) {
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) throw { code: /weak|short|least/i.test(error.message) ? 'weak' : /same|different/i.test(error.message) ? 'same' : 'failed', message: error.message };
+    },
     async signOut() { await sb.auth.signOut(); location.hash = 'top'; location.reload(); }
   };
 
