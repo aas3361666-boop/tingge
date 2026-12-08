@@ -1,0 +1,94 @@
+/* 停格 TINGGE — components */
+body { margin:0; font-family:var(--font-sans); background:var(--wall); color:var(--ink); -webkit-font-smoothing:antialiased; }
+.st-eyebrow { font-family:var(--font-sans); font-size:11px; line-height:16px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-muted); }
+.st-no { font-family:var(--font-serif); font-style:italic; font-size:15px; line-height:20px; font-weight:500; }
+
+/* ---------- Wordmark ---------- */
+.st-mark { display:inline-flex; align-items:center; gap:12px; color:var(--ink); text-decoration:none; }
+.st-mark svg { height:32px; width:auto; aspect-ratio:484/372; flex:none; }
+.st-mark svg .ring { fill:none; stroke:currentColor; stroke-width:1.5; }
+.st-mark svg .sec { fill:var(--spot); }
+.st-mark-text { display:flex; flex-direction:column; gap:2px; }
+.st-mark-zh { font-family:var(--font-serif); font-size:22px; line-height:22px; font-weight:600; letter-spacing:.12em; }
+.st-mark-en { font-size:7.5px; line-height:10px; font-weight:500; letter-spacing:.38em; color:var(--ink-muted); }
+.st-mark.is-large svg { height:62px; width:auto; }
+.st-mark.is-large .st-mark-zh { font-size:44px; line-height:44px; }
+.st-mark.is-large .st-mark-en { font-size:10px; line-height:14px; }
+
+/* ---------- ExhibitNav：展廳導覽，滑過展開小分支 ---------- */
+.st-nav { display:flex; align-items:flex-start; justify-content:space-between; gap:48px; padding:24px 48px 0; min-height:96px; }
+.st-rooms { list-style:none; margin:0; padding:0; display:flex; gap:28px; }
+.st-room { position:relative; padding-bottom:12px; }
+.st-room-label { all:unset; cursor:pointer; display:flex; flex-direction:column; gap:2px; color:var(--ink); }
+.st-room-label .st-eyebrow { transition:color .3s ease; }
+.st-room-name { font-family:var(--font-serif); font-size:19px; line-height:24px; font-weight:600; letter-spacing:.06em; position:relative; }
+.st-room-name::after { content:""; position:absolute; left:0; right:0; bottom:-6px; height:1px; background:var(--spot); transform:scaleX(0); transform-origin:left; transition:transform .45s cubic-bezier(.2,.7,.2,1); }
+.st-room:hover .st-room-name::after, .st-room:focus-within .st-room-name::after, .st-room.is-open .st-room-name::after, .st-room.is-current .st-room-name::after { transform:scaleX(1); }
+.st-room:hover .st-eyebrow, .st-room.is-current .st-eyebrow { color:var(--spot); }
+.st-room-label:focus-visible { outline:2px solid var(--focus-ring); outline-offset:4px; border-radius:var(--radius-sm); }
+.st-branches { list-style:none; margin:0; padding:14px 0 0; position:absolute; top:100%; left:0; display:flex; gap:0; white-space:nowrap; pointer-events:none; z-index:5; }
+.st-room.is-end > .st-branches { left:auto; right:0; }
+.st-branches li { opacity:0; transform:translateY(-4px); filter:blur(3px); transition:opacity .35s ease, transform .35s ease, filter .35s ease; transition-delay:calc(var(--i,0) * 45ms + 120ms); }
+.st-branches li + li::before { content:"·"; margin:0 10px; color:var(--line); }
+.st-room:hover > .st-branches, .st-room:focus-within > .st-branches, .st-room.is-open > .st-branches, .st-room.is-current > .st-branches { pointer-events:auto; }
+.st-room:hover > .st-branches li, .st-room:focus-within > .st-branches li, .st-room.is-open > .st-branches li, .st-room.is-current > .st-branches li { opacity:1; transform:none; filter:none; }
+.st-rooms:hover > .st-room:not(:hover) > .st-branches { pointer-events:none; }
+.st-rooms:hover > .st-room:not(:hover) > .st-branches li { opacity:0; transform:translateY(-4px); filter:blur(3px); transition-delay:0s; }
+.st-branch { all:unset; cursor:pointer; font-size:13px; line-height:20px; color:var(--ink-muted); transition:color .2s ease; }
+.st-branch:hover, .st-branch.is-active { color:var(--ink); }
+.st-branch.is-active { color:var(--spot); }
+.st-branch:focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; border-radius:var(--radius-sm); }
+
+/* ---------- GalleryWall：一面橫向展牆，聚光燈跟著游標 ---------- */
+.st-wall { position:relative; overflow:hidden; background:var(--wall); }
+.st-wall::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:0; opacity:0; transition:opacity .6s ease;
+  background:radial-gradient(110px circle at var(--mx,50%) var(--my,50%), var(--spot-glow), rgba(0,0,0,0) 70%); }
+.st-wall:hover::before { opacity:1; }
+.st-wall-head { position:relative; z-index:1; display:flex; align-items:flex-end; justify-content:space-between; gap:24px; padding:32px 48px 8px; }
+.st-wall-title { margin:6px 0 0; font-family:var(--font-serif); font-size:44px; line-height:48px; font-weight:500; }
+.st-wall-meta { text-align:right; }
+.st-track { position:relative; z-index:1; display:flex; align-items:center; gap:48px; overflow-x:auto; scroll-behavior:smooth; padding:40px 48px 56px; scrollbar-width:none; }
+.st-track::-webkit-scrollbar { display:none; }
+.st-work { all:unset; position:relative; flex:none; cursor:zoom-in; display:flex; flex-direction:column; align-items:flex-start; gap:16px;
+  opacity:0; transform:translateY(28px); transition:opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay:calc(var(--i,0) * 90ms); }
+.st-work.is-in { opacity:1; transform:none; }
+.st-mat { background:var(--plaque); padding:20px; box-shadow:var(--shadow-hang); transition:box-shadow .5s ease, transform .5s cubic-bezier(.2,.7,.2,1); }
+.st-photo { display:block; height:var(--h,200px); aspect-ratio:var(--ar,3/2); object-fit:cover; filter:brightness(.35) saturate(.6); transition:filter 1.4s ease; transition-delay:calc(var(--i,0) * 90ms + 250ms); }
+.st-work.is-in .st-photo { filter:none; }
+.st-ph { display:flex; align-items:flex-end; justify-content:flex-start; padding:10px; box-sizing:border-box; background:linear-gradient(155deg,#5a544c,#26231f 70%); color:#d8d1c4; font-size:10px; letter-spacing:.16em; }
+.st-work:hover .st-mat, .st-work:focus-visible .st-mat { box-shadow:var(--shadow-lit); transform:translateY(-6px); }
+.st-work:focus-visible { outline:none; }
+.st-work:focus-visible .st-mat { outline:2px solid var(--focus-ring); outline-offset:6px; }
+.st-plaque { background:var(--plaque); color:var(--plaque-ink); padding:10px 14px; min-width:150px; max-width:220px; transform:translateY(6px); opacity:.0; transition:opacity .5s ease, transform .5s ease; transition-delay:calc(var(--i,0) * 90ms + 500ms); }
+.st-work.is-in .st-plaque { opacity:1; transform:none; }
+.st-plaque .st-no { color:var(--plaque-muted); }
+.st-plaque-title { display:block; font-family:var(--font-serif); font-size:17px; line-height:22px; font-weight:600; }
+.st-plaque-meta { display:block; font-size:11px; line-height:16px; color:var(--plaque-muted); margin-top:2px; }
+.st-progress { position:relative; z-index:1; display:flex; align-items:center; gap:16px; padding:0 48px 32px; }
+.st-progress-track { flex:1; height:1px; background:var(--line); position:relative; }
+.st-progress-fill { position:absolute; left:0; top:0; height:1px; width:var(--p,0%); background:var(--spot); transition:width .25s linear; }
+.st-progress .st-no { color:var(--spot); min-width:64px; text-align:right; }
+
+/* ---------- CloseLook：走近一件作品 ---------- */
+.st-close { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr); gap:48px; align-items:center; padding:40px 48px; background:var(--wall-deep); }
+.st-close-photo { width:100%; aspect-ratio:3/2; box-shadow:var(--shadow-lit); animation:st-approach 1.1s cubic-bezier(.2,.7,.2,1) both; }
+.st-close-info { animation:st-rise .9s .35s cubic-bezier(.2,.7,.2,1) both; }
+.st-close-info h2 { margin:8px 0 12px; font-family:var(--font-serif); font-size:36px; line-height:42px; font-weight:500; }
+.st-close-scene { margin:0 0 20px; font-size:16px; line-height:28px; color:var(--ink); }
+.st-uses { list-style:none; margin:0 0 20px; padding:16px 0 0; border-top:1px solid var(--line); display:grid; gap:6px; }
+.st-uses li { font-size:13px; line-height:20px; color:var(--ink-muted); }
+.st-uses li::before { content:"— "; color:var(--spot); }
+.st-close-meta { margin-bottom:24px; }
+.st-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.st-btn { all:unset; cursor:pointer; font-size:13px; line-height:20px; font-weight:500; letter-spacing:.06em; padding:10px 18px; border:1px solid var(--line); border-radius:var(--radius-sm); color:var(--ink); transition:border-color .2s ease, background .2s ease; }
+.st-btn:hover { border-color:var(--ink-muted); }
+.st-btn-primary { background:var(--spot); border-color:var(--spot); color:var(--on-spot); }
+.st-btn-primary:hover { border-color:var(--spot); }
+.st-btn:focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; }
+@keyframes st-approach { from { opacity:0; transform:scale(.9); filter:brightness(.3); } to { opacity:1; transform:none; filter:none; } }
+@keyframes st-rise { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .st-work, .st-photo, .st-plaque, .st-branches li, .st-close-photo, .st-close-info { transition:none !important; animation:none !important; }
+  .st-work, .st-plaque { opacity:1; transform:none; } .st-photo { filter:none; }
+}
