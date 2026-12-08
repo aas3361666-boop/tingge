@@ -15,11 +15,13 @@
   window.BLOB = (id) => id ? URL_ + '/storage/v1/object/public/' + BUCKET + '/' + encodeURIComponent(id) : '';
 
   /* ---- 登入 ---- */
+  /* 從登入信點回來時，網址會帶登入資料：記下來，登入完成後直接進光桌 */
+  const fromMail = /access_token=|refresh_token=/.test(location.hash) || /[?&]lt=1/.test(location.search);
   let sess = null;
   const ready = sb.auth.getSession().then(({ data }) => { sess = data.session; }).catch(() => {});
   sb.auth.onAuthStateChange((ev, s) => {
     sess = s;
-    if (ev === 'SIGNED_IN' && /[?&]lt=1/.test(location.search)) {          /* 從登入信回來：直接進光桌 */
+    if (fromMail && s && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION') && location.hash !== '#lighttable') {   /* 從登入信回來：直接進光桌 */
       history.replaceState(null, '', location.pathname + '#lighttable'); window.dispatchEvent(new HashChangeEvent('hashchange'));
     }
   });
@@ -34,7 +36,7 @@
   };
 
   /* ---- 資料 ---- */
-  const err = (e) => { const x = new Error((e && e.message) || 'db_error'); x.code = (e && (e.code === '42501' || /row-level security/i.test(e.message || ''))) ? 'permission_denied' : 'db_error'; return x; };
+  const err = (e) => { const x = new Error((e && e.message) || 'db_error'); x.detail = e && (e.message || e.code); x.code = (e && (e.code === '42501' || /row-level security/i.test(e.message || ''))) ? 'permission_denied' : 'db_error'; return x; };
   const snapDoc = (coll, id, row) => ({ id, exists: !!row, data: () => (row ? { ...row.data } : undefined) });
   const snapList = (rows) => ({ docs: rows.map((r) => ({ id: r.id, exists: true, data: () => ({ ...r.data }) })), size: rows.length, empty: !rows.length });
   function live(coll, id, refresh) {                    /* 有人改資料就重新讀一次 */
@@ -59,7 +61,12 @@
         }
         const { error } = await sb.from('docs').upsert(row, { onConflict: 'coll,id' }); if (error) throw err(error);
       },
-      async delete() { await ready; const { error } = await sb.from('docs').delete().eq('coll', coll).eq('id', id); if (error) throw err(error); },
+      async delete() {
+        await ready;
+        const { error, count } = await sb.from('docs').delete({ count: 'exact' }).eq('coll', coll).eq('id', id);
+        if (error) throw err(error);
+        if (count === 0 && isOwner()) { const { data } = await sb.from('docs').select('id').eq('coll', coll).eq('id', id).maybeSingle(); if (data) { const x = new Error('沒有刪除權限（登入可能過期）'); x.code = 'not_deleted'; throw x; } }
+      },
       onSnapshot(cb, onErr) {
         const refresh = () => get().then(cb, (e) => onErr && onErr(e));
         refresh(); return live(coll, id, refresh);

@@ -164,7 +164,7 @@ async function keep(it) {             /* 上架才上傳：壓縮後的高畫質
     const b = await compress(it.file), up = await assets.upload(b);
     it.assetId = up.id; it.bytes = up.sizeBytes || b.size; it.orig = it.file.size; meter();
   } catch (e) {
-    say(e && e.code === 'quota_or_state' ? '儲存空間已滿：請先「整理儲存空間」或刪除不需要的作品。' : '「' + it.name + '」上傳失敗，判別結果仍保留。', true);
+    say(e && e.code === 'quota_or_state' ? '儲存空間已滿：請先「整理儲存空間」或刪除不需要的作品。' : '「' + it.name + '」上傳失敗（' + ((e && (e.message || e.code)) || '未知原因') + '），判別結果仍保留。', true);
   }
 }
 async function keepVideo(it) {
@@ -342,7 +342,24 @@ const drop = $('drop');
 $('file').addEventListener('change', (e) => { add(e.target.files); e.target.value = ''; });
 ['dragenter','dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('on'); }));
 ['dragleave','drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('on'); }));
-drop.addEventListener('drop', (e) => add(e.dataTransfer.files));
+/* 拖進來的可以是檔案，也可以是整個資料夾（含子資料夾） */
+async function walk(entry, out) {
+  if (entry.isFile) { await new Promise((ok) => entry.file((f) => { out.push(f); ok(); }, ok)); return; }
+  if (!entry.isDirectory) return;
+  const rd = entry.createReader();
+  for (;;) {
+    const batch = await new Promise((ok) => rd.readEntries(ok, () => ok([])));
+    if (!batch.length) break;
+    for (const en of batch) await walk(en, out);
+  }
+}
+drop.addEventListener('drop', async (e) => {
+  const its = [...(e.dataTransfer.items || [])].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!its.some((en) => en.isDirectory)) return add(e.dataTransfer.files);
+  say('讀取資料夾中……'); const out = []; for (const en of its) await walk(en, out);
+  say('資料夾裡找到 ' + out.length + ' 個檔案，開始處理……'); add(out);
+});
+$('folderPick').addEventListener('change', (e) => { add(e.target.files); e.target.value = ''; });
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
   view = b.dataset.f; folder = null; shown = PAGE;
   document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t === b))); render();
@@ -393,18 +410,21 @@ $('clearAll').addEventListener('click', async () => {
 });
 /* ---------- 刪除：照片紀錄與前台作品一起拿掉，無法復原 ---------- */
 async function remove(list) {
-  let done = 0;
+  let done = 0; const bad = [];
   for (let i = 0; i < list.length; i += 20) {      /* 一次 20 張，避免太快被限流 */
     const part = list.slice(i, i + 20);
     await Promise.all(part.map(async (it) => {
-      try { await db.collection('photos').doc(it.id).delete(); await db.collection('gallery').doc(it.id).delete(); } catch (e) {}
+      try { await db.collection('photos').doc(it.id).delete(); await db.collection('gallery').doc(it.id).delete(); }
+      catch (e) { bad.push((e && (e.detail || e.message || e.code)) || '未知原因'); return; }   /* 沒刪成功就留著，並告訴你原因 */
       await dropAsset(it.assetId); await dropAsset(it.posterId);
       const k = items.indexOf(it); if (k >= 0) items.splice(k, 1); done++;
     }));
     if (list.length > 20) say('刪除中 ' + done + ' / ' + list.length + '……');
     if (i + 20 < list.length) await new Promise((r) => setTimeout(r, 250));
   }
-  meter(); return done;
+  meter();
+  if (bad.length) setTimeout(() => say('有 ' + bad.length + ' 張沒有刪除成功：' + bad[0] + '。請重新整理頁面後再試；如果還是不行，把這段文字截圖給我。', true), 50);
+  return done;
 }
 const twoStep = {};                    /* 危險按鈕都要按兩次：第一次變成「確認」，5 秒內再按才執行 */
 function confirmed(key, btn, text) {
