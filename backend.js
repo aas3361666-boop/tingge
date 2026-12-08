@@ -32,9 +32,15 @@
       const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname + '?lt=1', shouldCreateUser: true } });
       if (error) throw { code: error.status === 429 ? 'rate_limited' : 'send_failed', message: error.message };
     },
-    async signInPassword(email, password) {
-      const { error } = await sb.auth.signInWithPassword({ email, password });
+    async signInPassword(password) {
+      const { error } = await sb.auth.signInWithPassword({ email: OWNER, password });
       if (error) throw { code: error.status === 429 ? 'rate_limited' : /invalid/i.test(error.message) ? 'wrong_password' : 'login_failed', message: error.message };
+    },
+    async setupPassword(code, password) {       /* 第一次／忘記密碼：用一次性設定碼設定密碼，不寄信 */
+      const { data, error } = await sb.rpc('set_owner_password', { code, new_password: password });
+      if (error) throw { code: /weak/.test(error.message) ? 'weak' : 'failed', message: error.message };
+      if (!data) throw { code: 'bad_code' };
+      await this.signInPassword(password);
     },
     async setPassword(password) {
       const { error } = await sb.auth.updateUser({ password });

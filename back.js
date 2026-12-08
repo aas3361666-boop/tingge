@@ -653,23 +653,25 @@ $('back').addEventListener('change', (e) => {
 
 function deny(text, signedIn) {
   $('denied').hidden = false; $('deniedWhy').textContent = text; $('ltBody').hidden = true; $('ltMain').classList.add('locked');
-  $('loginOut').hidden = !signedIn; $('loginForm').hidden = !!signedIn;
+  $('loginOut').hidden = !signedIn; $('loginForm').hidden = !!signedIn; $('setupForm').hidden = true;
 }
-/* 登入：有設定密碼就直接用密碼（不寄信、沒有次數問題）；沒有密碼才寄登入信 */
+/* 登入：只用密碼（Email 已寫在網站裡，不寄信） */
 $('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const email = $('loginEmail').value.trim(), pw = $('loginPw').value;
-  if (!pw) { $('loginMsg').textContent = '請輸入登入密碼；還沒設定過密碼的話，按「寄登入信給我」。'; return; }
   const b = e.target.querySelector('[type=submit]'); b.disabled = true; $('loginMsg').textContent = '登入中……';
-  try { await window.TINGGE_AUTH.signInPassword(email, pw); location.hash = 'lighttable'; location.reload(); }
-  catch (err) { $('loginMsg').textContent = err && err.code === 'wrong_password' ? 'Email 或密碼不對。還沒設定過密碼的話，請先用「寄登入信給我」登入，再到光桌上方按「設定登入密碼」。' : err && err.code === 'rate_limited' ? '嘗試太多次了，請過幾分鐘再試。' : '登入失敗，請再試一次。'; b.disabled = false; }
+  try { await window.TINGGE_AUTH.signInPassword($('loginPw').value); location.hash = 'lighttable'; location.reload(); }
+  catch (err) { $('loginMsg').textContent = err && err.code === 'wrong_password' ? '密碼不對。第一次使用或忘記密碼，請按「第一次使用／忘記密碼」。' : err && err.code === 'rate_limited' ? '嘗試太多次了，請過幾分鐘再試。' : '登入失敗，請再試一次。'; b.disabled = false; }
 });
-$('loginMail').addEventListener('click', async (e) => {
-  const email = $('loginEmail').value.trim(); if (!email) { $('loginMsg').textContent = '請先輸入 Email。'; return; }
-  const b = e.currentTarget; b.disabled = true; $('loginMsg').textContent = '寄送中……';
-  try { await window.TINGGE_AUTH.sendLink(email); $('loginMsg').textContent = '登入信已寄到 ' + email + '。請打開信，點裡面的「Log In」連結，就會回到這裡並進入光桌。（信可能在垃圾郵件匣）登入後記得在光桌上方按「設定登入密碼」，之後就不用再收信。'; }
-  catch (err) { $('loginMsg').textContent = err && err.code === 'rate_limited' ? 'Supabase 免費方案每小時只能寄幾封登入信，現在已達上限，請約 1 小時後再試。設定好登入密碼後就不會再遇到這個限制。' : '寄送失敗，請確認 Email 後再試一次。'; }
-  setTimeout(() => { b.disabled = false; }, 60000);   /* 一分鐘內不能連按，避免把次數用完 */
+$('setupOpen').addEventListener('click', () => { $('loginForm').hidden = true; $('setupForm').hidden = false; $('loginMsg').textContent = ''; $('setupCode').focus(); });
+$('setupBack').addEventListener('click', () => { $('setupForm').hidden = true; $('loginForm').hidden = false; $('loginMsg').textContent = ''; });
+$('setupForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pw = $('setupPw').value;
+  if (pw.length < 8) { $('loginMsg').textContent = '密碼至少要 8 個字。'; return; }
+  if (pw !== $('setupPw2').value) { $('loginMsg').textContent = '兩次輸入的密碼不一樣。'; return; }
+  const b = e.target.querySelector('[type=submit]'); b.disabled = true; $('loginMsg').textContent = '設定中……';
+  try { await window.TINGGE_AUTH.setupPassword($('setupCode').value.trim(), pw); location.hash = 'lighttable'; location.reload(); }
+  catch (err) { $('loginMsg').textContent = err && err.code === 'bad_code' ? '設定碼不對、已用過或已過期。請跟 Claude 要一組新的。' : err && err.code === 'weak' ? '密碼至少要 8 個字。' : '設定失敗，請再試一次。'; b.disabled = false; }
 });
 $('pwOpen').addEventListener('click', () => { $('pwForm').hidden = !$('pwForm').hidden; if (!$('pwForm').hidden) $('pwNew').focus(); });
 $('pwForm').addEventListener('submit', async (e) => {
@@ -696,7 +698,7 @@ window.addEventListener('still:route', async (e) => {
   try { owner = await c.user.canEdit(); } catch (err) {}
   if (!owner) {
     const who = window.TINGGE_AUTH.email();
-    return who ? deny('目前登入的是 ' + who + '，不是網站擁有者，所以不能進入光桌。', true) : deny('光桌只有網站擁有者能進入。輸入你的 Email，我們會寄一封登入信給你。');
+    return who ? deny('目前登入的是 ' + who + '，不是網站擁有者，所以不能進入光桌。', true) : deny('光桌只有網站擁有者能進入，請輸入登入密碼。');
   }
   noAI();
   say('照片放進來後，先用免費規則檢查；通過的會放在「等你挑選」，由你決定要不要上架。');

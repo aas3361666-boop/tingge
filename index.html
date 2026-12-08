@@ -164,11 +164,19 @@
 <main class="band" id="ltMain">
   <section class="login" id="denied" hidden aria-label="光桌登入">
     <h2 class="h3">光桌登入</h2>
-    <p class="mute" id="deniedWhy">光桌只有網站擁有者能進入。輸入你的 Email，我們會寄一封登入信給你。</p>
+    <p class="mute" id="deniedWhy">光桌只有網站擁有者能進入，請輸入登入密碼。</p>
     <form id="loginForm" class="col gap-s login-col">
-      <input id="loginEmail" type="email" required autocomplete="username" placeholder="你的 Email" aria-label="Email">
-      <input id="loginPw" type="password" autocomplete="current-password" placeholder="登入密碼（設定過才有）" aria-label="登入密碼">
-      <div class="row gap-s"><button class="st-btn st-btn-primary" type="submit">用密碼登入</button><button class="st-btn" type="button" id="loginMail">還沒設定密碼？寄登入信給我</button></div>
+      <input type="text" value="tingge-owner" autocomplete="username" hidden aria-hidden="true">
+      <input id="loginPw" type="password" required autocomplete="current-password" placeholder="登入密碼" aria-label="登入密碼">
+      <div class="row gap-s"><button class="st-btn st-btn-primary" type="submit">登入光桌</button><button class="link" type="button" id="setupOpen">第一次使用／忘記密碼</button></div>
+    </form>
+    <form id="setupForm" class="col gap-s login-col" hidden>
+      <p class="small mute">輸入「設定碼」和你想用的新密碼。設定碼由網站管理者（Claude）提供，用一次就失效。</p>
+      <input id="setupCode" type="text" required autocomplete="one-time-code" placeholder="設定碼" aria-label="設定碼" spellcheck="false">
+      <input type="text" value="tingge-owner" autocomplete="username" hidden aria-hidden="true">
+      <input id="setupPw" type="password" required minlength="8" autocomplete="new-password" placeholder="新密碼（至少 8 個字）" aria-label="新密碼">
+      <input id="setupPw2" type="password" required minlength="8" autocomplete="new-password" placeholder="再輸入一次新密碼" aria-label="再輸入一次新密碼">
+      <div class="row gap-s"><button class="st-btn st-btn-primary" type="submit">設定密碼並登入</button><button class="link" type="button" id="setupBack">返回</button></div>
     </form>
     <p class="small" id="loginMsg" aria-live="polite"></p>
     <p class="small"><button class="link" type="button" id="loginOut" hidden>登出這個帳號</button> <a href="#top">回到作品集</a></p>
